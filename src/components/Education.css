@@ -1,0 +1,91 @@
+.education-section {
+  /* Panel base */
+}
+
+.edu-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+}
+
+.sub-heading {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.edu-card:hover {
+  border-color: var(--gold-mid);
+}
+
+.edu-card {
+  padding: 3rem;
+  border-radius: 4px;
+}
+
+.edu-period {
+  color: var(--gold-mid);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.edu-degree {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.edu-institution {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.edu-cgpa {
+  font-weight: 600;
+  color: var(--gold-dark);
+}
+
+.cert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.cert-item {
+  background: transparent;
+  border-left: 2px solid var(--glass-border);
+  padding-left: 2rem;
+  transition: border-color 0.3s ease;
+}
+
+.cert-item:hover {
+  border-color: var(--gold-mid);
+}
+
+.cert-item h4 {
+  font-size: 1.3rem;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.cert-item p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.cert-item strong {
+  color: var(--gold-mid);
+}
+
+@media (max-width: 992px) {
+  .edu-content {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+}

@@ -1,0 +1,40 @@
+.mobile-social-fab {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 90;
+}
+
+.fab-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(3, 3, 3, 0.9);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: var(--font-heading);
+  backdrop-filter: blur(10px);
+  transition: all 0.35s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.fab-link:hover {
+  border-color: var(--gold-mid);
+  color: var(--gold-highlight);
+  box-shadow: 0 0 24px rgba(139, 107, 35, 0.35);
+  transform: scale(1.08);
+}
+
+@media (max-width: 900px) {
+  .mobile-social-fab {
+    display: flex;
+  }
+}

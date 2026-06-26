@@ -1,0 +1,15 @@
+.canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1; /* Below the content */
+  pointer-events: none; /* Let clicks pass through to the page below */
+  opacity: 0.8;
+}
+
+.content-overlay {
+  position: relative;
+  z-index: 10;
+}

@@ -1,0 +1,183 @@
+.experience-timeline {
+  position: relative;
+  padding-left: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-bottom: 2rem;
+}
+
+.timeline-spine {
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold-mid) 0%, var(--gold-dark) 60%, transparent 100%);
+  box-shadow: 0 0 14px rgba(139, 107, 35, 0.35);
+  transform-origin: top center;
+}
+
+.exp-chapter-card {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 1.5rem;
+  padding: 2rem;
+  position: relative;
+}
+
+.chapter-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.chapter-num {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+  letter-spacing: 2px;
+}
+
+.chapter-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-mid);
+  background: var(--bg-primary);
+  box-shadow: 0 0 12px var(--gold-glow);
+  position: relative;
+  left: -30px;
+}
+
+.exp-chapter-card:hover .chapter-dot {
+  background: var(--gold-mid);
+  border-color: var(--gold-highlight);
+}
+
+.chapter-body {
+  min-width: 0;
+}
+
+.exp-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.exp-period {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.exp-industry {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  color: var(--gold-mid);
+  letter-spacing: 1px;
+}
+
+.exp-role {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  line-height: 1.25;
+}
+
+.exp-company {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.exp-story {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+  font-weight: 300;
+}
+
+.exp-contributions {
+  list-style: none;
+  margin-bottom: 1.25rem;
+}
+
+.exp-contributions li {
+  position: relative;
+  padding-left: 1.25rem;
+  margin-bottom: 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.exp-contributions li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  background: var(--gold-dark);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--gold-glow);
+}
+
+.exp-highlight {
+  position: relative;
+  padding: 1rem 1rem 1rem 1.75rem;
+  border-left: 3px solid var(--gold-mid);
+  background: rgba(139, 107, 35, 0.06);
+  font-style: italic;
+  color: var(--gold-highlight);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  border-radius: 0 8px 8px 0;
+}
+
+.highlight-mark {
+  position: absolute;
+  left: 0.4rem;
+  top: 0.3rem;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--gold-dark);
+  opacity: 0.6;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .experience-timeline {
+    padding-left: 32px;
+  }
+
+  .exp-chapter-card {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .chapter-marker {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .chapter-dot {
+    left: -22px;
+    position: absolute;
+  }
+
+  .exp-role {
+    font-size: 1.15rem;
+  }
+}
