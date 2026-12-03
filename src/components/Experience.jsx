@@ -1,133 +1,174 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { gsap } from 'gsap';
-import { useLayerEnter } from '../context/ScrollContext';
+import { ChevronDown, MapPin } from 'lucide-react';
+import { useLayerEnter } from '../context/useLayer';
+import { EXPERIENCES_DATA, FREELANCE_EXPERIENCES_DATA } from '../data/portfolioData';
 import './Experience.css';
 
-const experiences = [
-  {
-    chapter: '01',
-    role: 'Digital Marketing Strategist / Growth Lead',
-    company: 'Krion Consulting',
-    period: 'Jun 2025 – Apr 2026',
-    story: 'Built the entire demand generation engine from zero — turning a consulting firm into a pipeline-generating growth machine across APAC and MENA.',
-    contributions: [
-      'Architected a full-funnel demand generation framework, generating 550+ MQLs within 6 months',
-      'Designed and executed a global Go-To-Market strategy across APAC and MENA regions',
-      'Implemented CRM automation, increasing SQL-to-deal conversion rates by 25%+',
-      'Built a $2M+ qualified sales pipeline from a zero baseline',
-    ],
-    highlight: 'From blank canvas to $2M pipeline — proof that strategy and execution belong in the same hands.',
-  },
-  {
-    chapter: '02',
-    role: 'Digital Marketing Manager (Freelance)',
-    company: 'RSVP Chlorotech',
-    period: 'Freelance',
-    industry: 'Water Treatment & Industrial Solutions',
-    story: 'Handled complete digital marketing ownership for lead generation and brand visibility in the industrial water treatment sector.',
-    contributions: [
-      'Planned and executed lead generation strategies',
-      'Managed email marketing campaigns and automation flows',
-      'Created ad creatives and campaign assets',
-      'Supported inbound leads with structured follow-ups',
-      'Worked with business teams to align marketing with revenue goals',
-    ],
-    highlight: 'Hands-on execution with real industrial clients — not classroom theory.',
-  },
-  {
-    chapter: '03',
-    role: 'Digital Marketing Executive',
-    company: 'Cloud Designs Pvt. Ltd.',
-    period: 'Jan 2024 – Mar 2025',
-    story: 'Drove integrated digital growth across SEO, paid media, and social — turning fragmented campaigns into a cohesive revenue engine.',
-    contributions: [
-      'Optimized Google Ads and Meta Ads campaigns, improving CTR by 25–30%',
-      'Increased organic website traffic by 25–35% through 50+ high-intent keywords',
-      'Executed integrated initiatives across SEO, paid advertising, and social media',
-    ],
-    highlight: 'When every channel works together, growth compounds faster than any single tactic alone.',
-  },
-  {
-    chapter: '04',
-    role: 'Email Marketing & Deliverability Specialist',
-    company: 'Webberax',
-    period: 'Jun 2022 – Nov 2023',
-    story: 'Mastered the invisible art of inbox placement — where technical infrastructure meets creative storytelling.',
-    contributions: [
-      'Executed 40+ segmented and personalized email marketing campaigns',
-      'Configured SPF, DKIM, and DMARC for enterprise deliverability',
-      'Optimized PowerMTA servers, achieving near-perfect inbox placement',
-    ],
-    highlight: 'The best email never sent is the one that lands in spam — deliverability is a superpower.',
-  },
-  {
-    chapter: '05',
-    role: 'Geospatial Analytics Intern',
-    company: 'Thazhal Geospatial Analytics',
-    period: 'Nov 2022 – Dec 2022',
-    story: 'Transformed raw government land records into structured, accessible data — my first taste of precision-driven impact.',
-    contributions: [
-      'Digitized and validated 1,000+ government land records for Tirunelveli District',
-      'Improved data accuracy, accessibility, and reporting efficiency',
-    ],
-    highlight: 'Every career begins with meticulous work — and the discipline to get details right.',
-  },
+const ALL_CHAPTER_IDS = [
+  ...EXPERIENCES_DATA.map((e) => e.chapter),
+  ...FREELANCE_EXPERIENCES_DATA.map((e) => e.chapter),
 ];
 
 const Experience = () => {
   const sectionRef = useRef(null);
   const lineRef = useRef(null);
+  const [openChapters, setOpenChapters] = useState(() => new Set(ALL_CHAPTER_IDS));
 
   const runEnterAnimation = useCallback(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(lineRef.current, { scaleY: 0 }, { scaleY: 1, duration: 1, ease: 'power2.out', transformOrigin: 'top center' });
-      gsap.from('.exp-chapter-card', { y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out' });
+      gsap.fromTo(
+        lineRef.current,
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.9, ease: 'power2.out', transformOrigin: 'top center' }
+      );
+      gsap.fromTo(
+        '.exp-chapter-card',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
 
   useLayerEnter('experience', runEnterAnimation);
 
+  const toggleChapter = (chapter) => {
+    setOpenChapters((prev) => {
+      const next = new Set(prev);
+      if (next.has(chapter)) {
+        next.delete(chapter);
+      } else {
+        next.add(chapter);
+      }
+      return next;
+    });
+  };
+
+  const allExpanded = openChapters.size === ALL_CHAPTER_IDS.length;
+
+  const toggleAll = () => {
+    setOpenChapters(allExpanded ? new Set() : new Set(ALL_CHAPTER_IDS));
+  };
+
+  const renderChapterCard = (exp, isFreelance = false) => {
+    const isOpen = openChapters.has(exp.chapter);
+    return (
+      <article
+        key={exp.chapter}
+        className={`exp-chapter-card premium-card shimmer-card gold-dust-hover ${isFreelance ? 'freelance-card' : ''}`}
+      >
+        <div className="chapter-marker">
+          <span className="chapter-dot" aria-hidden="true" />
+          <span className="chapter-num">
+            {isFreelance ? `MANDATE ${exp.chapter.replace('F', '0')}` : `CH ${exp.chapter}`}
+          </span>
+        </div>
+
+        <div className="chapter-body">
+          <div className="exp-detail-header">
+            <span className="exp-period">{exp.period}</span>
+            <span className="exp-location">
+              <MapPin size={12} />
+              {exp.location}
+            </span>
+            <span className="exp-industry">{exp.industry}</span>
+          </div>
+
+          <h3 className="exp-role">{exp.role}</h3>
+          <h4 className="exp-company gold-heading">{exp.company}</h4>
+
+          <p className="exp-story">{exp.story}</p>
+
+          <div className="exp-metrics-strip">
+            {exp.metrics.map((metric) => (
+              <span key={metric} className="exp-metric-chip">
+                {metric}
+              </span>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="exp-toggle-btn"
+            onClick={() => toggleChapter(exp.chapter)}
+            aria-expanded={isOpen}
+          >
+            <span>{isOpen ? 'Hide Execution Breakdown' : 'Show Execution Breakdown'}</span>
+            <ChevronDown className={`exp-toggle-icon ${isOpen ? 'open' : ''}`} size={16} />
+          </button>
+
+          {isOpen && (
+            <ul className="exp-contributions">
+              {exp.contributions.map((item) => (
+                <li key={item.tag}>
+                  <strong className="contrib-tag">{item.tag}:</strong> {item.text}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <blockquote className="exp-highlight">
+            <span className="highlight-mark" aria-hidden="true">
+              &ldquo;
+            </span>
+            {exp.highlight}
+          </blockquote>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <section id="experience" className="layer experience-section" ref={sectionRef}>
       <div className="layer-scroll">
         <div className="layer-inner">
-          <h2 className="section-title sharp-heading premium-heading sparkle-heading gold-dust-hover">
-            Where I've Left My Mark
-          </h2>
+          <div className="exp-top-bar">
+            <div className="section-header exp-header">
+              <span className="section-eyebrow">Career Narrative</span>
+              <br />
+              <h2 className="section-title sharp-heading premium-heading">Where I&apos;ve Left My Mark</h2>
+              <p className="section-lead">
+                Full-time demand generation leadership alongside independent growth mandates — every chapter built around measurable pipeline, brand momentum, and revenue.
+              </p>
+            </div>
 
-          <div className="experience-timeline">
-            <div className="timeline-spine" ref={lineRef} />
+            <button type="button" onClick={toggleAll} className="exp-expand-all gold-dust-hover">
+              {allExpanded ? 'Hide All Breakdowns' : 'Show All Breakdowns'}
+            </button>
+          </div>
 
-            {experiences.map((exp) => (
-              <article key={exp.chapter} className="exp-chapter-card premium-card shimmer-card gold-dust-hover">
-                <div className="chapter-marker">
-                  <span className="chapter-num">{exp.chapter}</span>
-                  <span className="chapter-dot" />
-                </div>
+          <div className="experience-columns">
+            <div className="experience-col">
+              <div className="exp-col-header">
+                <span className="exp-col-kicker">Full-Time Chapters</span>
+                <h3 className="exp-col-title">Core Career Timeline</h3>
+              </div>
 
-                <div className="chapter-body">
-                  <div className="exp-detail-header">
-                    <span className="exp-period">{exp.period}</span>
-                    {exp.industry && <span className="exp-industry">{exp.industry}</span>}
-                  </div>
-                  <h3 className="exp-role gold-heading">{exp.role}</h3>
-                  <h4 className="exp-company gradient-text">{exp.company}</h4>
-                  <p className="exp-story">{exp.story}</p>
+              <div className="experience-timeline">
+                <div className="timeline-spine" ref={lineRef} />
+                {EXPERIENCES_DATA.map((exp) => renderChapterCard(exp, false))}
+              </div>
+            </div>
 
-                  <ul className="exp-contributions">
-                    {exp.contributions.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+            <aside className="experience-col freelance-col" aria-label="Independent Growth Mandates">
+              <div className="exp-col-header">
+                <span className="exp-col-kicker">Freelance Consulting</span>
+                <h3 className="exp-col-title">Independent Growth Mandates</h3>
+              </div>
 
-                  <blockquote className="exp-highlight">
-                    <span className="highlight-mark">"</span>
-                    {exp.highlight}
-                  </blockquote>
-                </div>
-              </article>
-            ))}
+              <div className="experience-timeline freelance-timeline">
+                <div className="timeline-spine freelance-spine" />
+                {FREELANCE_EXPERIENCES_DATA.map((exp) => renderChapterCard(exp, true))}
+              </div>
+            </aside>
           </div>
         </div>
       </div>

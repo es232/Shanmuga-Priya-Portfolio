@@ -1,96 +1,167 @@
-import { useState, useRef, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { gsap } from 'gsap';
-import emailjs from '@emailjs/browser';
-import { Send, CheckCircle, Mail, ExternalLink } from 'lucide-react';
-import { useLayerEnter, SOCIAL_LINKS } from '../context/ScrollContext';
+import { Send, Mail, Phone, ExternalLink, Copy, Check } from 'lucide-react';
+import { useLayerEnter } from '../context/useLayer';
+import { SOCIAL_LINKS } from '../data/portfolioData';
 import './Contact.css';
 
 const Contact = () => {
-  const formRef = useRef();
+  const formRef = useRef(null);
   const sectionRef = useRef(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const runEnterAnimation = useCallback(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.contact-form-wrapper', { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out' });
-      gsap.from('.contact-info > *', { y: 30, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' });
-      gsap.from('.social-link', { scale: 0.8, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out(1.7)' });
+      gsap.fromTo(
+        '.contact-reveal',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
 
   useLayerEnter('contact', runEnterAnimation);
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SOCIAL_LINKS.emailRaw);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   const sendEmail = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setError('');
-    emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', formRef.current, 'YOUR_PUBLIC_KEY')
-      .then(() => {
-        setIsSubmitting(false);
-        setIsSuccess(true);
-        formRef.current.reset();
-        setTimeout(() => setIsSuccess(false), 5000);
-      }, () => {
-        setIsSubmitting(false);
-        setError('Failed to send message.');
-      });
+    const data = new FormData(formRef.current);
+    const name = data.get('user_name');
+    const email = data.get('user_email');
+    const message = data.get('message');
+    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+    const body = encodeURIComponent(`${message}\n\n— ${name}\n${email}`);
+    window.location.href = `mailto:${SOCIAL_LINKS.emailRaw}?subject=${subject}&body=${body}`;
+    setSubmitted(true);
   };
 
   return (
     <section id="contact" className="layer contact-section" ref={sectionRef}>
-      <div className="layer-center">
+      <div className="layer-scroll layer-scroll-centered">
         <div className="section-container">
-          <h2 className="section-title sharp-heading premium-heading sparkle-heading gold-dust-hover">Let's Build Something Remarkable</h2>
+          <div className="section-header contact-reveal">
+            <span className="section-eyebrow">Direct Connection</span>
+            <br />
+            <h2 className="section-title sharp-heading premium-heading">
+              Let&apos;s Build Something Remarkable
+            </h2>
+          </div>
 
           <div className="contact-layout">
             <div className="contact-info">
-              <h3 className="gold-heading">Ready to scale your growth?</h3>
-              <p className="contact-desc">Whether you have a question about marketing automation, demand generation, or just want to say hi, my inbox is always open.</p>
+              <h3 className="gold-heading contact-reveal">Ready to scale your pipeline?</h3>
+              <p className="contact-desc contact-reveal">
+                Whether you are building a B2B SaaS demand engine from scratch, scaling paid &amp; outbound channels, or curating invite-only executive rooms, let&apos;s talk.
+              </p>
 
-              <div className="social-links">
-                <a href={SOCIAL_LINKS.email} className="social-link magnetic shimmer-card gold-dust-hover" target="_blank" rel="noreferrer">
-                  <Mail size={22} />
-                  <span>Email</span>
-                  <small>shanmugapriyaguruu@gmail.com</small>
+              <div className="social-links contact-reveal">
+                <a
+                  href={SOCIAL_LINKS.email}
+                  className="social-link premium-card shimmer-card gold-dust-hover"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Mail size={20} className="social-icon" />
+                  <span className="social-title">Email</span>
+                  <small>{SOCIAL_LINKS.emailRaw}</small>
                 </a>
-                <a href={SOCIAL_LINKS.linkedin} className="social-link magnetic shimmer-card gold-dust-hover" target="_blank" rel="noreferrer">
-                  <ExternalLink size={22} />
-                  <span>LinkedIn</span>
-                  <small>Connect with me</small>
+
+                <a
+                  href={SOCIAL_LINKS.phoneHref}
+                  className="social-link premium-card shimmer-card gold-dust-hover"
+                >
+                  <Phone size={20} className="social-icon" />
+                  <span className="social-title">Phone</span>
+                  <small>{SOCIAL_LINKS.phone}</small>
                 </a>
-                <a href={SOCIAL_LINKS.behance} className="social-link magnetic shimmer-card gold-dust-hover" target="_blank" rel="noreferrer">
-                  <ExternalLink size={22} />
-                  <span>Behance</span>
-                  <small>View my work</small>
+
+                <a
+                  href={SOCIAL_LINKS.linkedin}
+                  className="social-link premium-card shimmer-card gold-dust-hover"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={20} className="social-icon" />
+                  <span className="social-title">LinkedIn</span>
+                  <small>{SOCIAL_LINKS.linkedinHandle}</small>
+                </a>
+
+                <a
+                  href={SOCIAL_LINKS.behance}
+                  className="social-link premium-card shimmer-card gold-dust-hover"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={20} className="social-icon" />
+                  <span className="social-title">Behance</span>
+                  <small>behance.net/shanmugapriyag</small>
                 </a>
               </div>
 
-              <div className="direct-contact">
-                <p>+91-9677314608</p>
+              <div className="copy-row contact-reveal">
+                <button type="button" onClick={copyEmail} className="copy-email-btn">
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  <span>{copied ? 'Email Copied!' : `Copy ${SOCIAL_LINKS.emailRaw}`}</span>
+                </button>
               </div>
             </div>
 
-            <div className="contact-form-wrapper premium-card">
-              {isSuccess ? (
-                <div className="success-message">
-                  <CheckCircle size={48} color="#8B6B23" />
-                  <h3 className="gold-heading">Message Sent!</h3>
-                  <p>Thanks for reaching out. I'll get back to you soon.</p>
+            <div className="contact-form-wrapper premium-card contact-reveal">
+              <h4 className="form-heading">Send a Direct Note</h4>
+              <form ref={formRef} onSubmit={sendEmail} className="contact-form">
+                <div className="form-group">
+                  <label htmlFor="contact-name" className="form-label">
+                    Your Name
+                  </label>
+                  <input id="contact-name" type="text" name="user_name" placeholder="e.g. Ananya Rao" required />
                 </div>
-              ) : (
-                <form ref={formRef} onSubmit={sendEmail} className="contact-form">
-                  <div className="form-group"><input type="text" name="user_name" placeholder="Your Name" required /></div>
-                  <div className="form-group"><input type="email" name="user_email" placeholder="Your Email" required /></div>
-                  <div className="form-group"><textarea name="message" rows="5" placeholder="Your Message" required></textarea></div>
-                  {error && <p className="error-message">{error}</p>}
-                  <button type="submit" className="submit-btn magnetic shine-btn gold-dust-hover" disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending...' : <>Send Message <Send size={18} /></>}
-                  </button>
-                </form>
-              )}
+                <div className="form-group">
+                  <label htmlFor="contact-email" className="form-label">
+                    Your Email
+                  </label>
+                  <input id="contact-email" type="email" name="user_email" placeholder="you@company.com" required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="contact-message" className="form-label">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="4"
+                    placeholder="Tell me about your growth goals, markets, or upcoming events..."
+                    required
+                  />
+                </div>
+                <button type="submit" className="submit-btn magnetic shine-btn gold-dust-hover">
+                  <span>Write to Shanmuga</span>
+                  <Send size={17} />
+                </button>
+                {submitted && (
+                  <p className="form-feedback">
+                    Opening your mail client with your message prefilled. You can also reach me directly at{' '}
+                    <strong>{SOCIAL_LINKS.emailRaw}</strong>.
+                  </p>
+                )}
+              </form>
             </div>
           </div>
         </div>

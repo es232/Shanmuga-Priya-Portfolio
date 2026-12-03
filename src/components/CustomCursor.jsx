@@ -7,6 +7,10 @@ const CustomCursor = () => {
   const ringRef = useRef(null);
 
   useEffect(() => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+
     const cursor = cursorRef.current;
     const ring = ringRef.current;
     let isHovering = false;
@@ -15,8 +19,8 @@ const CustomCursor = () => {
       gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.12, ease: 'power2.out' });
       gsap.to(ring, { x: e.clientX, y: e.clientY, duration: 0.25, ease: 'power2.out' });
 
-      if (isHovering && Math.random() > 0.82) {
-        emitGoldDust(e.clientX, e.clientY, 2, 35);
+      if (isHovering && Math.random() > 0.85) {
+        emitGoldDust(e.clientX, e.clientY, 2, 32);
       }
     };
 
@@ -24,7 +28,7 @@ const CustomCursor = () => {
       isHovering = true;
       cursor?.classList.add('hover');
       ring?.classList.add('hover');
-      emitGoldDust(e.clientX, e.clientY, 12, 55);
+      emitGoldDust(e.clientX, e.clientY, 8, 46);
     };
 
     const onLeave = () => {
@@ -33,7 +37,7 @@ const CustomCursor = () => {
       ring?.classList.remove('hover');
     };
 
-    const onDustHover = (e) => emitGoldDust(e.clientX, e.clientY, 14, 65);
+    const onDustHover = (e) => emitGoldDust(e.clientX, e.clientY, 10, 52);
 
     window.addEventListener('mousemove', onMouseMove);
 
@@ -45,7 +49,7 @@ const CustomCursor = () => {
         el.addEventListener('mouseleave', onLeave);
       });
 
-      document.querySelectorAll('.sparkle-heading, .section-title, .shimmer-card, .skill-tag').forEach((el) => {
+      document.querySelectorAll('.section-title, .shimmer-card, .skill-tag').forEach((el) => {
         el.removeEventListener('mouseenter', onDustHover);
         el.addEventListener('mouseenter', onDustHover);
       });
@@ -53,7 +57,7 @@ const CustomCursor = () => {
 
     const observer = new MutationObserver(attach);
     observer.observe(document.body, { childList: true, subtree: true });
-    const timer = setTimeout(attach, 400);
+    const timer = setTimeout(attach, 350);
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);

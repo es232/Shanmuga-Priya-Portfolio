@@ -1,29 +1,14 @@
-import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
-
-const LayerContext = createContext(null);
-
-export const LAYER_ORDER = ['home', 'about', 'experience', 'skills', 'education', 'contact'];
-
-export const NAV_LINKS = [
-  { id: 'about', label: 'The Story' },
-  { id: 'experience', label: 'The Journey' },
-  { id: 'skills', label: 'Capabilities' },
-  { id: 'education', label: 'Foundations' },
-  { id: 'contact', label: 'Connect' },
-];
-
-export const SOCIAL_LINKS = {
-  email: 'mailto:shanmugapriyaguruu@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/shanmugapriya-gurusankarvannamuthu/',
-  behance: 'https://www.behance.net/shanmugapriyag',
-};
+import { LAYER_ORDER } from '../data/portfolioData';
+import { LayerContext } from './useLayer';
 
 export function LayerProvider({ children }) {
   const [activeSection, setActiveSection] = useState('home');
   const activeIndexRef = useRef(0);
   const isTransitioningRef = useRef(false);
   const wheelCooldownRef = useRef(false);
+  const touchStartYRef = useRef(null);
 
   const animateToLayer = useCallback((targetIndex) => {
     if (
@@ -31,7 +16,9 @@ export function LayerProvider({ children }) {
       targetIndex >= LAYER_ORDER.length ||
       targetIndex === activeIndexRef.current ||
       isTransitioningRef.current
-    ) return;
+    ) {
+      return;
+    }
 
     isTransitioningRef.current = true;
     const currentIndex = activeIndexRef.current;
@@ -46,11 +33,17 @@ export function LayerProvider({ children }) {
       return;
     }
 
+    const nextScroll = nextLayer.querySelector('.layer-scroll');
+    if (nextScroll) {
+      nextScroll.scrollTop = 0;
+    }
+
     gsap.set(nextLayer, {
       zIndex: 20,
       opacity: 0,
-      y: direction * 80,
-      scale: 1.04,
+      y: direction * 54,
+      scale: 1.02,
+      filter: 'blur(4px)',
       pointerEvents: 'none',
     });
 
@@ -60,43 +53,61 @@ export function LayerProvider({ children }) {
       onComplete: () => {
         layers.forEach((layer, i) => {
           if (i !== targetIndex) {
-            gsap.set(layer, { zIndex: 1, opacity: 0, y: 0, scale: 1, pointerEvents: 'none' });
+            gsap.set(layer, {
+              zIndex: 1,
+              opacity: 0,
+              y: 0,
+              scale: 1,
+              filter: 'blur(0px)',
+              pointerEvents: 'none',
+            });
           }
         });
-        gsap.set(nextLayer, { zIndex: 10, pointerEvents: 'auto' });
+        gsap.set(nextLayer, { zIndex: 10, pointerEvents: 'auto', filter: 'blur(0px)' });
         activeIndexRef.current = targetIndex;
         setActiveSection(LAYER_ORDER[targetIndex]);
         isTransitioningRef.current = false;
       },
     });
 
-    tl.to(currentLayer, {
-      opacity: 0,
-      y: direction * -60,
-      scale: 0.94,
-      filter: 'blur(6px)',
-      duration: 0.9,
-      ease: 'power3.inOut',
-    }, 0);
-
-    tl.to(nextLayer, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      filter: 'blur(0px)',
-      duration: 1,
-      ease: 'power3.out',
-      onStart: () => {
-        gsap.set(nextLayer, { pointerEvents: 'auto' });
+    tl.to(
+      currentLayer,
+      {
+        opacity: 0,
+        y: direction * -44,
+        scale: 0.96,
+        filter: 'blur(4px)',
+        duration: 0.62,
+        ease: 'power3.inOut',
       },
-    }, 0.15);
+      0
+    );
+
+    tl.to(
+      nextLayer,
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        duration: 0.72,
+        ease: 'power3.out',
+        onStart: () => {
+          gsap.set(nextLayer, { pointerEvents: 'auto' });
+        },
+      },
+      0.1
+    );
   }, []);
 
-  const goToSection = useCallback((id) => {
-    const cleanId = id.replace('#', '');
-    const index = LAYER_ORDER.indexOf(cleanId);
-    if (index !== -1) animateToLayer(index);
-  }, [animateToLayer]);
+  const goToSection = useCallback(
+    (id) => {
+      const cleanId = id.replace('#', '');
+      const index = LAYER_ORDER.indexOf(cleanId);
+      if (index !== -1) animateToLayer(index);
+    },
+    [animateToLayer]
+  );
 
   useEffect(() => {
     const layers = gsap.utils.toArray('.layer');
@@ -105,6 +116,7 @@ export function LayerProvider({ children }) {
         opacity: i === 0 ? 1 : 0,
         y: 0,
         scale: 1,
+        filter: 'blur(0px)',
         zIndex: i === 0 ? 10 : 1,
         pointerEvents: i === 0 ? 'auto' : 'none',
       });
@@ -112,9 +124,9 @@ export function LayerProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const handleWheel = (e) => {
+    const stepWithBoundaryCheck = (deltaY, preventFn) => {
       if (wheelCooldownRef.current || isTransitioningRef.current) {
-        e.preventDefault();
+        preventFn?.();
         return;
       }
 
@@ -125,25 +137,63 @@ export function LayerProvider({ children }) {
         const atTop = scrollable.scrollTop <= 2;
         const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 2;
 
-        if (e.deltaY > 0 && !atBottom) return;
-        if (e.deltaY < 0 && !atTop) return;
+        if (deltaY > 0 && !atBottom) return;
+        if (deltaY < 0 && !atTop) return;
       }
 
-      e.preventDefault();
+      preventFn?.();
 
-      const nextIndex = e.deltaY > 0
-        ? activeIndexRef.current + 1
-        : activeIndexRef.current - 1;
-
+      const nextIndex = deltaY > 0 ? activeIndexRef.current + 1 : activeIndexRef.current - 1;
       if (nextIndex >= 0 && nextIndex < LAYER_ORDER.length) {
         wheelCooldownRef.current = true;
         animateToLayer(nextIndex);
-        setTimeout(() => { wheelCooldownRef.current = false; }, 1100);
+        setTimeout(() => {
+          wheelCooldownRef.current = false;
+        }, 780);
       }
     };
 
+    const handleWheel = (e) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      stepWithBoundaryCheck(e.deltaY, () => e.preventDefault());
+    };
+
+    const handleKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        stepWithBoundaryCheck(1, () => e.preventDefault());
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        stepWithBoundaryCheck(-1, () => e.preventDefault());
+      }
+    };
+
+    const handleTouchStart = (e) => {
+      if (e.touches.length === 1) {
+        touchStartYRef.current = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (touchStartYRef.current === null || e.changedTouches.length === 0) return;
+      const deltaY = touchStartYRef.current - e.changedTouches[0].clientY;
+      touchStartYRef.current = null;
+      if (Math.abs(deltaY) < 48) return;
+      stepWithBoundaryCheck(deltaY);
+    };
+
     window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleWheel);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
   }, [animateToLayer]);
 
   return (
@@ -151,25 +201,4 @@ export function LayerProvider({ children }) {
       {children}
     </LayerContext.Provider>
   );
-}
-
-export function useLayer() {
-  const ctx = useContext(LayerContext);
-  if (!ctx) throw new Error('useLayer must be used within LayerProvider');
-  return ctx;
-}
-
-export const useScroll = useLayer;
-
-export function useLayerEnter(layerId, animateFn) {
-  const { activeSection } = useLayer();
-  const cleanupRef = useRef(null);
-
-  useEffect(() => {
-    if (activeSection === layerId) {
-      cleanupRef.current?.();
-      cleanupRef.current = animateFn?.() || null;
-    }
-    return () => cleanupRef.current?.();
-  }, [activeSection, layerId, animateFn]);
 }

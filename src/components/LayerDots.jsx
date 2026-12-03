@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { useLayer, LAYER_ORDER } from '../context/ScrollContext';
-import './LayerDots.css';
+import { useLayer } from '../context/useLayer';
+import { LAYER_ORDER, LAYER_LABELS } from '../data/portfolioData';
 
 const LayerDots = () => {
   const { activeSection, goToSection } = useLayer();
@@ -11,8 +11,8 @@ const LayerDots = () => {
     dotsRef.current.forEach((dot, i) => {
       if (!dot) return;
       gsap.to(dot, {
-        scale: LAYER_ORDER[i] === activeSection ? 1.4 : 1,
-        duration: 0.4,
+        scale: LAYER_ORDER[i] === activeSection ? 1.35 : 1,
+        duration: 0.35,
         ease: 'power2.out',
       });
     });
@@ -20,14 +20,18 @@ const LayerDots = () => {
 
   return (
     <nav className="layer-dots" aria-label="Section navigation">
-      {LAYER_ORDER.map((id) => (
-        <button
-          key={id}
-          ref={(el) => { dotsRef.current[LAYER_ORDER.indexOf(id)] = el; }}
-          className={`layer-dot magnetic ${activeSection === id ? 'active' : ''}`}
-          onClick={() => goToSection(id)}
-          aria-label={`Go to ${id}`}
-        />
+      {LAYER_ORDER.map((id, i) => (
+        <div key={id} className="layer-dot-item">
+          <span className="layer-dot-label">{LAYER_LABELS[id]}</span>
+          <button
+            ref={(el) => {
+              dotsRef.current[i] = el;
+            }}
+            className={`layer-dot magnetic ${activeSection === id ? 'active' : ''}`}
+            onClick={() => goToSection(id)}
+            aria-label={`Go to ${LAYER_LABELS[id]}`}
+          />
+        </div>
       ))}
     </nav>
   );

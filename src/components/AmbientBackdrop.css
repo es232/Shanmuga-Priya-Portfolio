@@ -1,0 +1,85 @@
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #14110a 0%, #060605 68%);
+}
+
+.ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.ambient-glow-primary {
+  top: 12%;
+  left: 14%;
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.14) 0%, transparent 70%);
+}
+
+.ambient-glow-secondary {
+  bottom: -8%;
+  right: 8%;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(139, 107, 35, 0.11) 0%, transparent 72%);
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(201, 162, 39, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 162, 39, 0.032) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%);
+}
+
+.ambient-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.ambient-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold-highlight);
+  box-shadow: 0 0 8px rgba(253, 241, 160, 0.55);
+  opacity: 0;
+  animation-name: ambientFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ambientFloat {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(14px) translateX(0);
+  }
+  25% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.25;
+    transform: translateY(-24px) translateX(10px);
+  }
+  75% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mote {
+    animation: none;
+    opacity: 0.2;
+  }
+}
+

@@ -24,7 +24,7 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
+  background-color: transparent;
   will-change: transform, opacity, filter;
   overflow: hidden;
 }
@@ -33,77 +33,119 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 100px 5% 48px;
+  padding: 96px 5% 64px;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-dark) transparent;
 }
 
-.layer-scroll::-webkit-scrollbar {
-  width: 4px;
+.layer-scroll-centered {
+  display: flex;
+  flex-direction: column;
+}
+
+.layer-scroll-centered > .section-container,
+.layer-scroll-centered > .layer-inner {
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 .layer-scroll::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 
 .layer-scroll::-webkit-scrollbar-thumb {
   background: var(--gold-dark);
-  border-radius: 4px;
-}
-
-.layer-center {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 100px 5% 48px;
-  width: 100%;
-  overflow-y: auto;
+  border-radius: 999px;
 }
 
 .layer-inner {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1280px;
   margin: 0 auto;
+  position: relative;
+  z-index: 2;
 }
 
+/* Layer Dots */
 .layer-dots {
   position: fixed;
-  right: 28px;
+  right: 26px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  z-index: 50;
+  align-items: flex-end;
+  gap: 14px;
+  z-index: 60;
+}
+
+.layer-dot-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.layer-dot-label {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: rgba(12, 11, 9, 0.9);
+  border: 1px solid var(--glass-border);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+
+.layer-dot-item:hover .layer-dot-label {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .layer-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 1px solid var(--gold-dark);
-  background: transparent;
-  transition: all 0.4s ease;
-  cursor: none;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(6, 6, 5, 0.7);
+  transition: all 0.35s ease;
   padding: 0;
 }
 
+.layer-dot:hover {
+  border-color: var(--gold-bright);
+}
+
 .layer-dot.active {
-  background: var(--gold-mid);
+  background: var(--gold-bright);
   border-color: var(--gold-highlight);
   box-shadow: 0 0 12px var(--gold-glow);
   transform: scale(1.3);
 }
 
 @media (max-width: 768px) {
+  .layer-scroll {
+    padding: 88px 5% 84px;
+  }
+
   .layer-dots {
     right: 12px;
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .layer-dot-label {
+    display: none;
   }
 
   .layer-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
 }

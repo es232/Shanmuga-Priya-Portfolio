@@ -1,6 +1,7 @@
 import { useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
-import { useLayerEnter } from '../context/ScrollContext';
+import { useLayerEnter } from '../context/useLayer';
+import { ABOUT_DATA } from '../data/portfolioData';
 import './About.css';
 
 const About = () => {
@@ -8,8 +9,18 @@ const About = () => {
 
   const runEnterAnimation = useCallback(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.about-text p', { y: 40, opacity: 0, duration: 1, stagger: 0.25, ease: 'power3.out' });
-      gsap.from('.stats-box', { y: 50, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power4.out' });
+      gsap.fromTo(
+        '.about-reveal',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
@@ -18,27 +29,46 @@ const About = () => {
 
   return (
     <section id="about" className="layer about-section" ref={sectionRef}>
-      <div className="layer-center">
+      <div className="layer-scroll layer-scroll-centered">
         <div className="section-container">
-          <h2 className="section-title sharp-heading premium-heading sparkle-heading gold-dust-hover">Behind The Build</h2>
+          <div className="section-header about-reveal">
+            <span className="section-eyebrow">Executive Story</span>
+            <br />
+            <h2 className="section-title sharp-heading premium-heading">{ABOUT_DATA.title}</h2>
+            <p className="section-lead">{ABOUT_DATA.subtitle}</p>
+          </div>
+
           <div className="about-content">
             <div className="about-text">
-              <p>I am a Digital Marketing Specialist with a proven track record of orchestrating demand generation, lead acquisition, and driving measurable business growth. Over the last 4+ years, I have architected data-driven marketing strategies that significantly impact the bottom line.</p>
-              <p>My expertise spans across the entire marketing funnel—from building global Go-To-Market (GTM) strategies to implementing complex CRM workflows and marketing automation. I excel at translating AI-driven insights into continuous optimization strategies, ensuring every campaign performs at its peak.</p>
+              {ABOUT_DATA.paragraphs.map((para, idx) => (
+                <p key={idx} className={`about-reveal ${idx === 0 ? 'about-lead-para' : ''}`}>
+                  {para}
+                </p>
+              ))}
             </div>
+
             <div className="stats-container">
-              {[
-                ['30-50%', 'Engagement Boost'],
-                ['25%+', 'Conversion Rate Increase'],
-                ['$2M+', 'Qualified Pipeline'],
-                ['40%+', 'Email Open Rate Lift'],
-              ].map(([num, label]) => (
-                <div key={label} className="stats-box premium-card shimmer-card gold-dust-hover">
-                  <h3 className="stats-number gold-heading">{num}</h3>
-                  <p className="stats-label">{label}</p>
+              {ABOUT_DATA.stats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="stats-box premium-card shimmer-card gold-dust-hover about-reveal"
+                >
+                  <h3 className="stats-number">{stat.value}</h3>
+                  <p className="stats-label">{stat.label}</p>
+                  <p className="stats-caption">{stat.caption}</p>
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="about-pillars">
+            {ABOUT_DATA.pillars.map((pillar) => (
+              <div key={pillar.num} className="pillar-card premium-card shimmer-card about-reveal">
+                <span className="pillar-num">{pillar.num}</span>
+                <h3 className="pillar-title">{pillar.title}</h3>
+                <p className="pillar-body">{pillar.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

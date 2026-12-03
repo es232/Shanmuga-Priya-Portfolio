@@ -1,16 +1,82 @@
-# React + Vite
+# Shanmuga Priya G — Portfolio Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A luxury dark-and-gold storytelling portfolio built with React, Vite, GSAP, and Lucide icons for **Shanmuga Priya G** (B2B Digital Marketing & Demand Generation Specialist).
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Prerequisites
 
-## React Compiler
+- **Node.js** `v18+` (recommended `v20+`)
+- **npm** `v9+`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Installation & Local Development
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Clone the repository** (or open the project folder):
+
+   ```bash
+   git clone https://github.com/es232/Shanmuga-Priya-Portfolio.git
+   cd Shanmuga-Priya-Portfolio
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Start the local development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+4. **Open in your browser:**
+
+   ```text
+   http://localhost:5173/Shanmuga-Priya-Portfolio/
+   ```
+
+   > Note: `vite.config.js` configures `base: '/Shanmuga-Priya-Portfolio/'` for GitHub Pages hosting, so the local app is served under that subpath.
+
+---
+
+## Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts Vite dev server with Hot Module Replacement |
+| `npm run lint` | Runs ESLint across all JavaScript/JSX files |
+| `npm run build` | Builds the optimized production bundle into `dist/` |
+| `npm run preview` | Serves the production `dist/` build locally (`http://localhost:4173/Shanmuga-Priya-Portfolio/`) |
+| `npm run deploy` | Builds `dist/` via `predeploy` and publishes to the `gh-pages` branch |
+
+---
+
+## Project Structure
+
+- `src/data/portfolioData.js` — Centralized resume, experience, freelance mandates, skills, tools, and contact data
+- `src/components/` — Section layers (`Hero`, `About`, `Experience`, `Skills`, `Education`, `Contact`) and shared UI (`Navigation`, `Preloader`, `AmbientBackdrop`, `LayerDots`, `CustomCursor`, `MobileSocialFab`)
+- `src/context/` — Full-viewport layer navigation state (`ScrollContext.jsx`, `useLayer.js`)
+- `public/favicon.svg` — Custom gold `SP` monogram favicon
+
+---
+
+## Deploying to GitHub Pages
+
+1. Verify `homepage` in `package.json` (`https://es232.github.io/Shanmuga-Priya-Portfolio`) and `base` in `vite.config.js` (`/Shanmuga-Priya-Portfolio/`).
+2. Run linting and verify the production build:
+
+   ```bash
+   npm run lint
+   npm run build
+   ```
+
+3. Deploy to GitHub Pages:
+
+   ```bash
+   npm run deploy
+   ```
+
+4. In your GitHub repository, open **Settings → Pages** and confirm **Source** is set to **Deploy from a branch** → **`gh-pages`** (`/(root)`).

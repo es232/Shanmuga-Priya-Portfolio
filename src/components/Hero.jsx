@@ -1,75 +1,140 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { useLayer } from '../context/ScrollContext';
+import { ArrowRight, ArrowDown } from 'lucide-react';
+import { useLayer } from '../context/useLayer';
+import { HERO_DATA } from '../data/portfolioData';
 import './Hero.css';
-
-const splitText = (text) =>
-  text.split('').map((char, i) => (
-    <span key={i} className="char" style={{ display: 'inline-block' }}>
-      {char === ' ' ? '\u00A0' : char}
-    </span>
-  ));
 
 const Hero = () => {
   const contentRef = useRef(null);
   const { goToSection } = useLayer();
 
   useEffect(() => {
-    const btn = contentRef.current?.querySelector('.magnetic-btn');
+    const root = contentRef.current;
+    if (!root) return;
+
+    const btn = root.querySelector('.magnetic-btn');
     const onMove = (e) => {
-      if (!btn) return;
       const rect = btn.getBoundingClientRect();
       gsap.to(btn, {
-        x: (e.clientX - rect.left - rect.width / 2) * 0.4,
-        y: (e.clientY - rect.top - rect.height / 2) * 0.4,
+        x: (e.clientX - rect.left - rect.width / 2) * 0.2,
+        y: (e.clientY - rect.top - rect.height / 2) * 0.2,
         duration: 0.3,
         ease: 'power2.out',
       });
     };
-    const onLeave = () => gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-    if (btn) {
-      btn.addEventListener('mousemove', onMove);
-      btn.addEventListener('mouseleave', onLeave);
-    }
+    const onLeave = () => gsap.to(btn, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.35)' });
+    btn?.addEventListener('mousemove', onMove);
+    btn?.addEventListener('mouseleave', onLeave);
 
-    const tl = gsap.timeline({ delay: 0.3 });
-    tl.from('.hero-badge', { y: 20, opacity: 0, duration: 1, ease: 'power3.out' })
-      .from('.char', { y: 100, opacity: 0, duration: 1.2, stagger: 0.02, ease: 'power4.out' }, '-=0.5')
-      .from('.hero-subtitle', { y: 20, opacity: 0, duration: 1, ease: 'power3.out' }, '-=0.4')
-      .from('.magnetic-btn', { scale: 0, opacity: 0, duration: 1, ease: 'back.out(1.7)' }, '-=0.3')
-      .from('.hero-bg-glow', { scale: 0.8, opacity: 0, duration: 1.5, ease: 'power2.out' }, '-=1.2');
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.hero-reveal',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.09,
+          ease: 'power3.out',
+          delay: 0.08,
+          clearProps: 'transform,opacity',
+        }
+      );
+    }, root);
 
     return () => {
-      if (btn) {
-        btn.removeEventListener('mousemove', onMove);
-        btn.removeEventListener('mouseleave', onLeave);
-      }
-      tl.kill();
+      btn?.removeEventListener('mousemove', onMove);
+      btn?.removeEventListener('mouseleave', onLeave);
+      ctx.revert();
     };
   }, []);
 
   return (
     <section id="home" className="layer hero-section" ref={contentRef}>
-      <div className="hero-bg-glow" aria-hidden="true" />
-      <div className="layer-center">
-        <div className="section-container hero-container">
+      <div className="layer-scroll layer-scroll-centered">
+        <div className="section-container hero-grid">
           <div className="hero-content">
-            <div className="hero-badge">Digital Marketing Specialist</div>
-            <h1 className="hero-title sparkle-heading gold-dust-hover">
-              <div className="line gradient-text">{splitText('Driving Demand.')}</div>
-              <div className="line gradient-text">{splitText('Scaling Growth.')}</div>
-              <div className="line gradient-text">{splitText('Delivering ROI.')}</div>
-            </h1>
-            <p className="hero-subtitle">
-              I am Shanmuga Priya G, leveraging 4+ years of experience to architect full-funnel demand generation, marketing automation, and measurable business growth.
-            </p>
-            <div className="hero-cta">
-              <a href="#about" onClick={(e) => { e.preventDefault(); goToSection('about'); }} className="magnetic-btn btn-primary shine-btn gold-dust-hover">
-                Explore My Work
-              </a>
+            <p className="hero-kicker hero-reveal">{HERO_DATA.eyebrow}</p>
+
+            <div className="hero-identity hero-reveal">
+              <h1 className="hero-name">{HERO_DATA.name}</h1>
+              <div className="hero-rule" aria-hidden="true" />
+            </div>
+
+            <h2 className="hero-lines hero-reveal" aria-label="Driving Demand. Scaling Growth. Delivering ROI.">
+              {HERO_DATA.taglineLines.map((line) => (
+                <span key={line.text} className={`hero-line ${line.tone}`}>
+                  {line.text}
+                </span>
+              ))}
+            </h2>
+
+            <p className="hero-subtitle hero-reveal">{HERO_DATA.summary}</p>
+
+            <div className="hero-actions hero-reveal">
+              <button
+                type="button"
+                onClick={() => goToSection('about')}
+                className="magnetic-btn hero-cta-primary shine-btn gold-dust-hover"
+              >
+                <span>Enter the Story</span>
+                <ArrowRight size={17} />
+              </button>
+              <button
+                type="button"
+                onClick={() => goToSection('experience')}
+                className="hero-cta-secondary gold-dust-hover"
+              >
+                <span>Explore Experience</span>
+              </button>
             </div>
           </div>
+
+          <aside className="hero-ledger premium-card shimmer-card hero-reveal" aria-label="Career Highlights">
+            <div className="ledger-header">
+              <div>
+                <p className="ledger-eyebrow">{HERO_DATA.ledgerTitle}</p>
+                <p className="ledger-subtitle">{HERO_DATA.ledgerSubtitle}</p>
+              </div>
+              <span className="ledger-status">
+                <span className="ledger-dot" />
+                Live Impact
+              </span>
+            </div>
+
+            <div className="ledger-metrics">
+              {HERO_DATA.ledgerMetrics.map((metric) => (
+                <div key={metric.label} className="ledger-stat">
+                  <span className="ledger-value">{metric.value}</span>
+                  <span className="ledger-label">{metric.label}</span>
+                  <span className="ledger-detail">{metric.detail}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="ledger-footer">
+              <span className="ledger-regions-label">Global Footprint</span>
+              <div className="ledger-regions">
+                {HERO_DATA.regions.map((region) => (
+                  <span key={region} className="region-pill">
+                    {region}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </aside>
         </div>
+
+        <button
+          type="button"
+          className="hero-scroll-cue hero-reveal"
+          onClick={() => goToSection('about')}
+          aria-label="Scroll to The Story"
+        >
+          <span>Scroll to explore</span>
+          <ArrowDown size={14} />
+        </button>
       </div>
     </section>
   );
