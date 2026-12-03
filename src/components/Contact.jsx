@@ -9,7 +9,7 @@ const Contact = () => {
   const formRef = useRef(null);
   const sectionRef = useRef(null);
   const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
 
   const runEnterAnimation = useCallback(() => {
     const ctx = gsap.context(() => {
@@ -41,16 +41,30 @@ const Contact = () => {
     }
   };
 
-  const sendEmail = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const data = new FormData(formRef.current);
-    const name = data.get('user_name');
-    const email = data.get('user_email');
-    const message = data.get('message');
-    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n— ${name}\n${email}`);
-    window.location.href = `mailto:${SOCIAL_LINKS.emailRaw}?subject=${subject}&body=${body}`;
-    setSubmitted(true);
+    if (status === 'submitting') return;
+
+    const form = formRef.current;
+    const formData = new FormData(form);
+    setStatus('submitting');
+
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(formData).toString(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Form submission failed with status ${response.status}`);
+      }
+
+      form.reset();
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -126,7 +140,22 @@ const Contact = () => {
 
             <div className="contact-form-wrapper premium-card contact-reveal">
               <h4 className="form-heading">Send a Direct Note</h4>
-              <form ref={formRef} onSubmit={sendEmail} className="contact-form">
+              <form
+                ref={formRef}
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                data-netlify-honeypot="bot-field"
+                onSubmit={handleSubmit}
+                className="contact-form"
+              >
+                <input type="hidden" name="form-name" value="contact" />
+                <p className="honeypot-field">
+                  <label>
+                    Don&apos;t fill this out if you&apos;re human: <input name="bot-field" />
+                  </label>
+                </p>
+
                 <div className="form-group">
                   <label htmlFor="contact-name" className="form-label">
                     Your Name
@@ -151,14 +180,23 @@ const Contact = () => {
                     required
                   />
                 </div>
-                <button type="submit" className="submit-btn magnetic shine-btn gold-dust-hover">
-                  <span>Write to Shanmuga</span>
+                <button
+                  type="submit"
+                  disabled={status === 'submitting'}
+                  className="submit-btn magnetic shine-btn gold-dust-hover"
+                >
+                  <span>{status === 'submitting' ? 'Sending...' : 'Write to Shanmuga'}</span>
                   <Send size={17} />
                 </button>
-                {submitted && (
-                  <p className="form-feedback">
-                    Opening your mail client with your message prefilled. You can also reach me directly at{' '}
-                    <strong>{SOCIAL_LINKS.emailRaw}</strong>.
+                {status === 'success' && (
+                  <p className="form-feedback" role="status">
+                    Thank you! Your note has been delivered to Shanmuga Priya.
+                  </p>
+                )}
+                {status === 'error' && (
+                  <p className="form-feedback form-feedback-error" role="alert">
+                    Direct form delivery works once deployed on Netlify. You can also email{' '}
+                    <a href={SOCIAL_LINKS.email}>{SOCIAL_LINKS.emailRaw}</a> directly.
                   </p>
                 )}
               </form>

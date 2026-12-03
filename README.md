@@ -35,10 +35,8 @@ A luxury dark-and-gold storytelling portfolio built with React, Vite, GSAP, and 
 4. **Open in your browser:**
 
    ```text
-   http://localhost:5173/Shanmuga-Priya-Portfolio/
+   http://localhost:5173/
    ```
-
-   > Note: `vite.config.js` configures `base: '/Shanmuga-Priya-Portfolio/'` for GitHub Pages hosting, so the local app is served under that subpath.
 
 ---
 
@@ -49,13 +47,14 @@ A luxury dark-and-gold storytelling portfolio built with React, Vite, GSAP, and 
 | `npm run dev` | Starts Vite dev server with Hot Module Replacement |
 | `npm run lint` | Runs ESLint across all JavaScript/JSX files |
 | `npm run build` | Builds the optimized production bundle into `dist/` |
-| `npm run preview` | Serves the production `dist/` build locally (`http://localhost:4173/Shanmuga-Priya-Portfolio/`) |
-| `npm run deploy` | Builds `dist/` via `predeploy` and publishes to the `gh-pages` branch |
+| `npm run preview` | Serves the production `dist/` build locally (`http://localhost:4173/`) |
 
 ---
 
 ## Project Structure
 
+- `netlify.toml` — Netlify build command (`npm run build`), publish directory (`dist`), and SPA redirect rules
+- `index.html` — Includes the static hidden Netlify form stub (`name="contact"`) for form detection
 - `src/data/portfolioData.js` — Centralized resume, experience, freelance mandates, skills, tools, and contact data
 - `src/components/` — Section layers (`Hero`, `About`, `Experience`, `Skills`, `Education`, `Contact`) and shared UI (`Navigation`, `Preloader`, `AmbientBackdrop`, `LayerDots`, `CustomCursor`, `MobileSocialFab`)
 - `src/context/` — Full-viewport layer navigation state (`ScrollContext.jsx`, `useLayer.js`)
@@ -63,20 +62,13 @@ A luxury dark-and-gold storytelling portfolio built with React, Vite, GSAP, and 
 
 ---
 
-## Deploying to GitHub Pages
+## Deploying to Netlify & Enabling Email Alerts
 
-1. Verify `homepage` in `package.json` (`https://es232.github.io/Shanmuga-Priya-Portfolio`) and `base` in `vite.config.js` (`/Shanmuga-Priya-Portfolio/`).
-2. Run linting and verify the production build:
-
-   ```bash
-   npm run lint
-   npm run build
-   ```
-
-3. Deploy to GitHub Pages:
-
-   ```bash
-   npm run deploy
-   ```
-
-4. In your GitHub repository, open **Settings → Pages** and confirm **Source** is set to **Deploy from a branch** → **`gh-pages`** (`/(root)`).
+1. Push your latest commits to GitHub (`main` branch).
+2. In **Netlify**, click **Add new site → Import an existing project** and select your repository (`netlify.toml` automatically sets `npm run build` and `dist`).
+3. After the first deploy completes, open **Forms** in your Netlify site dashboard and verify that the **`contact`** form appears.
+4. Go to **Site configuration → Notifications → Emails and webhooks → Add notification → Email notification**:
+   - **Event to listen for:** `New form submission`
+   - **Email to notify:** `shanmugapriyaguruu@gmail.com`
+   - **Form:** `contact`
+5. Submit a test message from the live **Connect** section to verify the inbox alert arrives.

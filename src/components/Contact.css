@@ -157,9 +157,22 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.submit-btn:hover {
+.submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(242, 210, 114, 0.38);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .form-feedback {
@@ -170,6 +183,17 @@
   border-radius: 10px;
   border: 1px solid rgba(201, 162, 39, 0.28);
   background: rgba(201, 162, 39, 0.08);
+}
+
+.form-feedback-error {
+  color: #f3c1b8;
+  border-color: rgba(224, 118, 102, 0.4);
+  background: rgba(224, 118, 102, 0.08);
+}
+
+.form-feedback-error a {
+  color: var(--gold-bright);
+  text-decoration: underline;
 }
 
 @media (max-width: 960px) {
